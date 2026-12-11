@@ -112,20 +112,22 @@ export default function VoiceEntry({
 
       <button
         onClick={startListening}
-        className={`w-32 h-32 rounded-full text-5xl text-white ${
+                className={`w-44 h-44 rounded-full text-7xl text-white shadow-lg ${
+          listening ? "bg-red-600" : "bg-green-700"
+        }`}
           listening ? "bg-red-500" : "bg-green-600"
         }`}
       >
         🎤
       </button>
 
-      <p className="text-lg">
-        {listening ? "Sun raha hoon..." : "Bol Kar Likhein (Tap & Speak)"}
+            <p className="text-xl font-bold text-black">
+        {listening ? "सुन रहा हूँ..." : "बोलकर लिखें (Tap & Speak)"}
       </p>
 
       {text && (
         <div className="bg-gray-100 p-4 rounded-lg w-full max-w-md space-y-3">
-          <p className="text-gray-500 text-sm">Aapne bola: {text}</p>
+                   <p className="text-gray-900 text-base font-semibold">Aapne bola: {text}</p>
 
           <input
             value={name}
@@ -155,13 +157,13 @@ export default function VoiceEntry({
               onClick={handleSave}
               className="flex-1 bg-green-600 text-white rounded p-3 text-lg"
             >
-              ✅ Save
+              ✅ सेव करें
             </button>
             <button
               onClick={() => setText("")}
               className="flex-1 bg-gray-300 rounded p-3 text-lg"
             >
-              ❌ Cancel
+              ❌ रद्द करें
             </button>
           </div>
         </div>
