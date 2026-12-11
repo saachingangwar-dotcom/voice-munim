@@ -5,6 +5,7 @@ import Link from "next/link";
 import VoiceEntry from "./components/VoiceEntry";
 import { loadTxns } from "./store";
 import type { Txn } from "./store";
+import { tr } from "./i18n";
 
 function isToday(iso: string) {
   return new Date(iso).toDateString() === new Date().toDateString();
@@ -25,58 +26,71 @@ function summarize(txns: Txn[]) {
 
 export default function Home() {
   const [txns, setTxns] = useState<Txn[]>([]);
+  const [lang, setLang] = useState("hi-IN");
 
   useEffect(() => {
     setTxns(loadTxns());
+    try {
+      const saved = localStorage.getItem("vm-lang");
+      if (saved) setLang(saved);
+    } catch {}
   }, []);
 
+  const changeLang = (code: string) => {
+    setLang(code);
+    try {
+      localStorage.setItem("vm-lang", code);
+    } catch {}
+  };
+
+  const t = tr(lang);
   const s = summarize(txns);
 
   return (
     <main className="min-h-screen flex flex-col items-center gap-5 p-4 bg-white text-black">
-      <h1 className="text-3xl font-extrabold">वॉइस मुनीम</h1>
+      <h1 className="text-3xl font-extrabold">{t.title}</h1>
 
       <div className="w-full max-w-md grid grid-cols-3 gap-2 text-center">
         <div className="bg-green-700 text-white rounded-xl p-3">
-          <p className="text-sm font-semibold">आज का गल्ला</p>
+          <p className="text-sm font-semibold">{t.gala}</p>
           <p className="font-bold text-2xl">₹{s.gala}</p>
         </div>
         <div className="bg-red-700 text-white rounded-xl p-3">
-          <p className="text-sm font-semibold">कुल उधार</p>
+          <p className="text-sm font-semibold">{t.udhaar}</p>
           <p className="font-bold text-2xl">₹{s.receivable}</p>
         </div>
         <div className="bg-blue-700 text-white rounded-xl p-3">
-          <p className="text-sm font-semibold">आज जमा</p>
+          <p className="text-sm font-semibold">{t.jama}</p>
           <p className="font-bold text-2xl">₹{s.jamaToday}</p>
         </div>
       </div>
 
-      <VoiceEntry onSaved={setTxns} />
+      <VoiceEntry lang={lang} onLangChange={changeLang} onSaved={setTxns} />
 
       <Link
         href="/khata"
         className="w-full max-w-md text-center bg-blue-700 text-white rounded-xl p-4 text-xl font-bold"
       >
-        📒 ग्राहक खाता देखें
+        📒 {t.khata}
       </Link>
 
       {txns.length > 0 && (
         <div className="w-full max-w-md space-y-2">
-          <h2 className="font-bold text-xl">हाल की एंट्री</h2>
-          {txns.slice(0, 5).map((t) => (
+          <h2 className="font-bold text-xl">{t.recent}</h2>
+          {txns.slice(0, 5).map((x) => (
             <div
-              key={t.id}
+              key={x.id}
               className="flex justify-between bg-white border-2 border-gray-300 rounded-xl p-3 text-lg"
             >
-              <span>{t.name}</span>
+              <span>{x.name}</span>
               <span
                 className={
-                  t.type === "UDHAAR"
+                  x.type === "UDHAAR"
                     ? "text-red-700 font-bold"
                     : "text-green-700 font-bold"
                 }
               >
-                {t.type === "UDHAAR" ? "-" : "+"}₹{t.amount}
+                {x.type === "UDHAAR" ? "-" : "+"}₹{x.amount}
               </span>
             </div>
           ))}
