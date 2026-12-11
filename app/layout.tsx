@@ -1,10 +1,34 @@
-import type { Metadata, Viewport } from "next";
+ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import RegisterSW from "./components/RegisterSW";
 
 export const metadata: Metadata = {
-  title: "Voice Munim",
-  description: "Bol kar udhaar likhein",
+  metadataBase: new URL("https://voice-munim.vercel.app"),
+  title: "Voice Munim - बोलकर उधार खाता लिखें | Free Udhaar Khata App",
+  description:
+    "दुकानदारों के लिए फ्री उधार खाता ऐप। बोलकर उधार लिखें, WhatsApp पर पेमेंट रिमाइंडर भेजें। Hindi aur Hinglish voice se digital khata.",
+  keywords: [
+    "udhaar khata app",
+    "उधार खाता ऐप",
+    "voice udhaar app",
+    "digital khata",
+    "kirana khata app",
+    "hindi khata book",
+    "बोलकर हिसाब लिखें",
+    "dukan ka hisab app",
+  ],
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "Voice Munim - बोलकर उधार लिखें",
+    description:
+      "Hindi/Hinglish voice se udhaar likhein, WhatsApp par reminder bhejein. Free.",
+    url: "https://voice-munim.vercel.app",
+    siteName: "Voice Munim",
+    locale: "hi_IN",
+    type: "website",
+  },
+  robots: { index: true, follow: true },
+  // Step 4 mein yahan Google verification aayega
 };
 
 export const viewport: Viewport = {
@@ -17,7 +41,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="hi">
       <body>
         {children}
         <RegisterSW />
