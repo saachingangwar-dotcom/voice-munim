@@ -22,6 +22,7 @@ function summarize(txns: Txn[]) {
   }
   return { gala, jamaToday, receivable: Math.max(receivable, 0) };
 }
+
 export default function Home() {
   const [txns, setTxns] = useState<Txn[]>([]);
 
@@ -29,50 +30,50 @@ export default function Home() {
     setTxns(loadTxns());
   }, []);
 
+  const s = summarize(txns);
+
   return (
-    <main className="min-h-screen flex flex-col items-center gap-6 p-6">
-      <h1 className="text-3xl font-bold">Voice Munim</h1>
-            {(() => {
-        const s = summarize(txns);
-        return (
-          <div className="w-full max-w-md grid grid-cols-3 gap-2 text-center">
-            <div className="bg-green-100 rounded p-2">
-              <p className="text-xs">Aaj ka Gala</p>
-              <p className="font-bold text-lg">₹{s.gala}</p>
-            </div>
-            <div className="bg-red-100 rounded p-2">
-              <p className="text-xs">Kul Udhaar Lena Hai</p>
-              <p className="font-bold text-lg">₹{s.receivable}</p>
-            </div>
-            <div className="bg-blue-100 rounded p-2">
-              <p className="text-xs">Aaj Jama Hua</p>
-              <p className="font-bold text-lg">₹{s.jamaToday}</p>
-            </div>
-          </div>
-        );
-      })()}
+    <main className="min-h-screen flex flex-col items-center gap-5 p-4 bg-white text-black">
+      <h1 className="text-3xl font-extrabold">वॉइस मुनीम</h1>
+
+      <div className="w-full max-w-md grid grid-cols-3 gap-2 text-center">
+        <div className="bg-green-700 text-white rounded-xl p-3">
+          <p className="text-sm font-semibold">आज का गल्ला</p>
+          <p className="font-bold text-2xl">₹{s.gala}</p>
+        </div>
+        <div className="bg-red-700 text-white rounded-xl p-3">
+          <p className="text-sm font-semibold">कुल उधार</p>
+          <p className="font-bold text-2xl">₹{s.receivable}</p>
+        </div>
+        <div className="bg-blue-700 text-white rounded-xl p-3">
+          <p className="text-sm font-semibold">आज जमा</p>
+          <p className="font-bold text-2xl">₹{s.jamaToday}</p>
+        </div>
+      </div>
 
       <VoiceEntry onSaved={setTxns} />
 
       <Link
         href="/khata"
-        className="w-full max-w-md text-center bg-blue-600 text-white rounded p-3 text-lg"
+        className="w-full max-w-md text-center bg-blue-700 text-white rounded-xl p-4 text-xl font-bold"
       >
-        📒 Customer Khata dekhein
+        📒 ग्राहक खाता देखें
       </Link>
 
       {txns.length > 0 && (
         <div className="w-full max-w-md space-y-2">
-          <h2 className="font-bold text-xl">Recent</h2>
+          <h2 className="font-bold text-xl">हाल की एंट्री</h2>
           {txns.slice(0, 5).map((t) => (
             <div
               key={t.id}
-              className="flex justify-between bg-white border rounded p-3"
+              className="flex justify-between bg-white border-2 border-gray-300 rounded-xl p-3 text-lg"
             >
               <span>{t.name}</span>
               <span
                 className={
-                  t.type === "UDHAAR" ? "text-red-600" : "text-green-600"
+                  t.type === "UDHAAR"
+                    ? "text-red-700 font-bold"
+                    : "text-green-700 font-bold"
                 }
               >
                 {t.type === "UDHAAR" ? "-" : "+"}₹{t.amount}
