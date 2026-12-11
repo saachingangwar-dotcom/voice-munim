@@ -28,7 +28,9 @@ export const metadata: Metadata = {
     type: "website",
   },
   robots: { index: true, follow: true },
-  // Step 4 mein yahan Google verification aayega
+    verification: {
+    google: "BVh-smy1TnUg0o9I3bUrcI6Ue6VDaGVMcO9dDH_WZe8",
+  },
 };
 
 export const viewport: Viewport = {
