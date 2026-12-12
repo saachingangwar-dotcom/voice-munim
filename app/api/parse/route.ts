@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const MODEL = "gemini-3.8-flash";
+const MODEL = "gemini-flash-latest";
 
 export async function POST(req: NextRequest) {
   const key = process.env.GEMINI_API_KEY;
@@ -46,12 +46,13 @@ Rules:
       }
     );
 
-    const data = await res.json();
+        const data = await res.json();
     if (!res.ok) {
+      console.error("gemini error", JSON.stringify(data));
       return NextResponse.json(
         { error: data?.error?.message || "gemini error" },
         { status: 502 }
-      );
+      );   
     }
 
     const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
