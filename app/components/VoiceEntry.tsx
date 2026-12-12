@@ -69,7 +69,7 @@ export default function VoiceEntry({
       const audio = await blobToBase64(blob);
       const res = await fetch("/api/parse", {
         method: "POST",
-        signal: AbortSignal.timeout(25000),
+        signal: AbortSignal.timeout(30000),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ audio, mimeType: blob.type || "audio/webm", lang }),
       });
