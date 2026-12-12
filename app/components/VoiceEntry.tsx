@@ -1,10 +1,19 @@
- "use client";
+"use client";
 
 import { useState, useRef } from "react";
 import { parseText } from "../parse";
 import { saveTxn } from "../store";
 import type { Txn } from "../store";
 import { LANGUAGES, tr } from "../i18n";
+
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onloadend = () => resolve(String(r.result).split(",")[1] || "");
+    r.onerror = reject;
+    r.readAsDataURL(blob);
+  });
+}
 
 export default function VoiceEntry({
   lang,
@@ -16,19 +25,23 @@ export default function VoiceEntry({
   onSaved: (all: Txn[]) => void;
 }) {
   const t = tr(lang);
-  const [listening, setListening] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [text, setText] = useState("");
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
   const [type, setType] = useState("UDHAAR");
-  const recognitionRef = useRef<any>(null);
+  const [msg, setMsg] = useState("");
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const streamRef = useRef<MediaStream | null>(null);
 
-  const handleResult = (spoken: string) => {
+  const fillFromParsed = (spoken: string, p: { name?: string; amount?: number | null; type?: string | null }) => {
     setText(spoken);
-    const p = parseText(spoken);
-    setName(p.type === "CASH_SALE" ? "" : p.name);
+    const isCash = p.type === "CASH_SALE";
+    setName(isCash ? "" : p.name || "");
     setAmount(p.amount ? String(p.amount) : "");
-    setType(p.type ?? "UDHAAR");
+    setType(p.type || "UDHAAR");
   };
 
   const handleSave = () => {
@@ -46,31 +59,82 @@ export default function VoiceEntry({
     setText("");
     setName("");
     setAmount("");
+    setMsg("");
   };
 
-  const startListening = () => {
-    const SpeechRecognition =
-      (window as any).SpeechRecognition ||
-      (window as any).webkitSpeechRecognition;
+  const sendToAI = async (blob: Blob) => {
+    setBusy(true);
+    setMsg("");
+    try {
+      const audio = await blobToBase64(blob);
+      const res = await fetch("/api/parse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ audio, mimeType: blob.type || "audio/webm", lang }),
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) throw new Error(data.error || "AI error");
+      fillFromParsed(data.text || "", data);
+    } catch (e: any) {
+      setMsg("AI se nahi hua: " + String(e?.message || e).slice(0, 120));
+    } finally {
+      setBusy(false);
+    }
+  };
 
-    if (!SpeechRecognition) {
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      chunksRef.current = [];
+      const rec = new MediaRecorder(stream);
+      rec.ondataavailable = (e) => {
+        if (e.data.size > 0) chunksRef.current.push(e.data);
+      };
+      rec.onstop = () => {
+        streamRef.current?.getTracks().forEach((tk) => tk.stop());
+        const blob = new Blob(chunksRef.current, { type: rec.mimeType || "audio/webm" });
+        sendToAI(blob);
+      };
+      recorderRef.current = rec;
+      rec.start();
+      setRecording(true);
+      // 8 second baad apne aap band
+      setTimeout(() => {
+        if (recorderRef.current?.state === "recording") stopRecording();
+      }, 8000);
+    } catch {
+      setMsg("Mic ki permission allow karein.");
+    }
+  };
+
+  const stopRecording = () => {
+    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+    setRecording(false);
+  };
+
+  const onMicClick = () => {
+    if (busy) return;
+    if (recording) stopRecording();
+    else startRecording();
+  };
+
+  // Purana browser wala mic (backup)
+  const startBrowserMic = () => {
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) {
       alert(t.noSupport);
       return;
     }
-
-    const recognition = new SpeechRecognition();
-    recognition.lang = lang;
-    recognition.interimResults = false;
-
-    recognition.onstart = () => setListening(true);
-    recognition.onend = () => setListening(false);
-    recognition.onerror = () => setListening(false);
-    recognition.onresult = (event: any) => {
-      handleResult(event.results[0][0].transcript);
+    const r = new SR();
+    r.lang = lang;
+    r.interimResults = false;
+    r.onresult = (e: any) => {
+      const spoken = e.results[0][0].transcript;
+      const p = parseText(spoken);
+      fillFromParsed(spoken, p);
     };
-
-    recognitionRef.current = recognition;
-    recognition.start();
+    r.start();
   };
 
   return (
@@ -88,19 +152,25 @@ export default function VoiceEntry({
       </select>
 
       <button
-        onClick={startListening}
-        className={`w-44 h-44 rounded-full text-7xl text-white shadow-lg ${
-          listening ? "bg-red-600" : "bg-green-700"
+        onClick={onMicClick}
+        className={`w-44 h-44 rounded-full text-white shadow-lg flex items-center justify-center ${
+          recording ? "bg-red-600" : "bg-green-700"
         }`}
       >
-        🎤
+        <span className="text-8xl">{busy ? "⏳" : recording ? "⏹" : "🎤"}</span>
       </button>
 
-      <p className="text-xl font-bold text-black">
-        {listening ? t.listening : t.speak}
+      <p className="text-xl font-bold text-black text-center">
+        {busy ? "समझ रहा हूँ..." : recording ? t.listening + " (दबाकर रोकें)" : t.speak}
       </p>
 
-      {text && (
+      {msg && <p className="text-red-700 font-semibold text-center">{msg}</p>}
+
+      <button onClick={startBrowserMic} className="text-sm text-gray-600 underline">
+        Backup mic (Chrome)
+      </button>
+
+      {text !== "" || name || amount ? (
         <div className="bg-gray-100 p-4 rounded-xl w-full max-w-md space-y-3">
           <p className="text-gray-900 text-base font-semibold">
             {t.said}: {text}
@@ -137,14 +207,18 @@ export default function VoiceEntry({
               ✅ {t.save}
             </button>
             <button
-              onClick={() => setText("")}
+              onClick={() => {
+                setText("");
+                setName("");
+                setAmount("");
+              }}
               className="flex-1 bg-gray-300 text-black rounded-xl p-3 text-lg font-bold"
             >
               ❌ {t.cancel}
             </button>
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
