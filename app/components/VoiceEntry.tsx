@@ -67,7 +67,7 @@ export default function VoiceEntry({
     setMsg("");
     try {
       const audio = await blobToBase64(blob);
-       const rec = new MediaRecorder(stream, { audioBitsPerSecond: 16000 });
+       const res = await fetch("/api/parse", {
         method: "POST",
         signal: AbortSignal.timeout(30000),
         headers: { "Content-Type": "application/json" },
@@ -88,7 +88,7 @@ export default function VoiceEntry({
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
       chunksRef.current = [];
-      const rec = new MediaRecorder(stream);
+      const rec = new MediaRecorder(stream, { audioBitsPerSecond: 16000 });
       rec.ondataavailable = (e) => {
         if (e.data.size > 0) chunksRef.current.push(e.data);
       };
