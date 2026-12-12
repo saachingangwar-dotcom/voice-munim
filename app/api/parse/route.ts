@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const maxDuration = 30;
 
-const timer = setTimeout(() => controller.abort(), 28000);
+const MODEL = "gemini-4-hydrogen";
 
 export async function POST(req: NextRequest) {
   const key = process.env.GEMINI_API_KEY;
@@ -27,7 +27,7 @@ Rules:
 - Convert spoken numbers to digits ("paanch sau" = 500, "ek hazaar" = 1000).`;
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 20000);
+    const timer = setTimeout(() => controller.abort(), 28000);
 
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
@@ -52,7 +52,9 @@ Rules:
               ],
             },
           ],
-          generationConfig: { responseMimeType: "application/json" },
+          generationConfig: {
+            responseMimeType: "application/json",
+          },
         }),
       }
     );
@@ -73,7 +75,11 @@ Rules:
     console.error("parse error", e);
     const timedOut = e?.name === "AbortError";
     return NextResponse.json(
-      { error: timedOut ? "Gemini ne jawab nahi diya (timeout)" : String(e?.message || e) },
+      {
+        error: timedOut
+          ? "Gemini ne jawab nahi diya (timeout)"
+          : String(e?.message || e),
+      },
       { status: 500 }
     );
   }
