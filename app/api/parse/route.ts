@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const maxDuration = 30;
 
-const MODEL = "gemini-flash-latest";
+const timer = setTimeout(() => controller.abort(), 28000);
 
 export async function POST(req: NextRequest) {
   const key = process.env.GEMINI_API_KEY;
