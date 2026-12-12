@@ -67,7 +67,7 @@ export default function VoiceEntry({
     setMsg("");
     try {
       const audio = await blobToBase64(blob);
-      const res = await fetch("/api/parse", {
+       const rec = new MediaRecorder(stream, { audioBitsPerSecond: 16000 });
         method: "POST",
         signal: AbortSignal.timeout(30000),
         headers: { "Content-Type": "application/json" },
