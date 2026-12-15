@@ -120,4 +120,5 @@ export async function cloudSync(): Promise<Txn[]> {
   } catch {
     return loadTxns();
   }
+}
 
