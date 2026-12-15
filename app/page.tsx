@@ -49,6 +49,7 @@ export default function Home() {
   return (
     <main className="min-h-screen flex flex-col items-center gap-5 p-4 bg-white text-black">
       <h1 className="text-3xl font-extrabold">{t.title}</h1>
+      <LoginBar onLogin={async () => setTxns(await cloudSync())} />
 
       <div className="w-full max-w-md grid grid-cols-3 gap-2 text-center">
         <div className="bg-green-700 text-white rounded-xl p-3">
