@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import VoiceEntry from "./components/VoiceEntry";
-import { loadTxns } from "./store";
+import LoginBar from "./components/LoginBar";
+import { loadTxns, cloudSync } from "./store";
 import type { Txn } from "./store";
 import { tr } from "./i18n";
 
@@ -49,6 +50,7 @@ export default function Home() {
   return (
     <main className="min-h-screen flex flex-col items-center gap-5 p-4 bg-white text-black">
       <h1 className="text-3xl font-extrabold">{t.title}</h1>
+
       <LoginBar onLogin={async () => setTxns(await cloudSync())} />
 
       <div className="w-full max-w-md grid grid-cols-3 gap-2 text-center">
