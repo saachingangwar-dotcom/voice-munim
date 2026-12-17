@@ -30,6 +30,8 @@ export type Dict = {
   alertFill: string;
   alertCash: string;
   noSupport: string;
+  typePlaceholder: string;
+  understand: string;
 };
 
 const T: Record<string, Dict> = {
@@ -53,6 +55,8 @@ const T: Record<string, Dict> = {
     alertFill: "नाम और रकम सही भरें।",
     alertCash: "रकम सही भरें।",
     noSupport: "इस ब्राउज़र में आवाज़ सपोर्ट नहीं है। Chrome इस्तेमाल करें।",
+    typePlaceholder: "यहाँ लिखें, जैसे: रमेश 500 उधार",
+    understand: "समझो",
   },
   "en-IN": {
     title: "Voice Munim",
@@ -74,6 +78,8 @@ const T: Record<string, Dict> = {
     alertFill: "Naam aur amount sahi bharein.",
     alertCash: "Amount sahi bharein.",
     noSupport: "Is browser mein voice support nahi hai. Chrome use karein.",
+    typePlaceholder: "Yahan likhein, jaise: Ramesh 500 udhaar",
+    understand: "Samjho",
   },
   "mr-IN": {
     title: "व्हॉइस मुनीम",
@@ -95,6 +101,8 @@ const T: Record<string, Dict> = {
     alertFill: "नाव आणि रक्कम बरोबर भरा.",
     alertCash: "रक्कम बरोबर भरा.",
     noSupport: "या ब्राउझरमध्ये आवाज सपोर्ट नाही. Chrome वापरा.",
+        typePlaceholder: "Yahan likhein, jaise: Ramesh 500 udhaar",
+    understand: "Samjho",
   },
   "gu-IN": {
     title: "વોઇસ મુનીમ",
@@ -116,6 +124,8 @@ const T: Record<string, Dict> = {
     alertFill: "નામ અને રકમ સાચી ભરો.",
     alertCash: "રકમ સાચી ભરો.",
     noSupport: "આ બ્રાઉઝરમાં અવાજ સપોર્ટ નથી. Chrome વાપરો.",
+        typePlaceholder: "Yahan likhein, jaise: Ramesh 500 udhaar",
+    understand: "Samjho",
   },
   "bn-IN": {
     title: "ভয়েস মুনিম",
@@ -137,6 +147,8 @@ const T: Record<string, Dict> = {
     alertFill: "নাম ও টাকা ঠিকভাবে দিন।",
     alertCash: "টাকা ঠিকভাবে দিন।",
     noSupport: "এই ব্রাউজারে ভয়েস সাপোর্ট নেই। Chrome ব্যবহার করুন।",
+        typePlaceholder: "Yahan likhein, jaise: Ramesh 500 udhaar",
+    understand: "Samjho",
   },
   "pa-IN": {
     title: "ਵੌਇਸ ਮੁਨੀਮ",
@@ -158,6 +170,8 @@ const T: Record<string, Dict> = {
     alertFill: "ਨਾਮ ਅਤੇ ਰਕਮ ਸਹੀ ਭਰੋ।",
     alertCash: "ਰਕਮ ਸਹੀ ਭਰੋ।",
     noSupport: "ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਆਵਾਜ਼ ਸਪੋਰਟ ਨਹੀਂ ਹੈ। Chrome ਵਰਤੋ।",
+        typePlaceholder: "Yahan likhein, jaise: Ramesh 500 udhaar",
+    understand: "Samjho",
   },
   "ta-IN": {
     title: "வாய்ஸ் முனிம்",
@@ -179,6 +193,8 @@ const T: Record<string, Dict> = {
     alertFill: "பெயர் மற்றும் தொகையை சரியாக நிரப்பவும்.",
     alertCash: "தொகையை சரியாக நிரப்பவும்.",
     noSupport: "இந்த உலாவியில் குரல் ஆதரவு இல்லை. Chrome பயன்படுத்தவும்.",
+        typePlaceholder: "Yahan likhein, jaise: Ramesh 500 udhaar",
+    understand: "Samjho",
   },
   "te-IN": {
     title: "వాయిస్ మునీమ్",
@@ -200,6 +216,8 @@ const T: Record<string, Dict> = {
     alertFill: "పేరు మరియు మొత్తం సరిగ్గా నింపండి.",
     alertCash: "మొత్తం సరిగ్గా నింపండి.",
     noSupport: "ఈ బ్రౌజర్‌లో వాయిస్ సపోర్ట్ లేదు. Chrome వాడండి.",
+        typePlaceholder: "Yahan likhein, jaise: Ramesh 500 udhaar",
+    understand: "Samjho",
   },
   "kn-IN": {
     title: "ವಾಯ್ಸ್ ಮುನೀಮ್",
@@ -221,6 +239,8 @@ const T: Record<string, Dict> = {
     alertFill: "ಹೆಸರು ಮತ್ತು ಮೊತ್ತ ಸರಿಯಾಗಿ ಭರ್ತಿ ಮಾಡಿ.",
     alertCash: "ಮೊತ್ತ ಸರಿಯಾಗಿ ಭರ್ತಿ ಮಾಡಿ.",
     noSupport: "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಬೆಂಬಲ ಇಲ್ಲ. Chrome ಬಳಸಿ.",
+        typePlaceholder: "Yahan likhein, jaise: Ramesh 500 udhaar",
+    understand: "Samjho",
   },
 };
 
