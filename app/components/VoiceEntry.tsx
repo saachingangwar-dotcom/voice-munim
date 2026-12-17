@@ -82,9 +82,9 @@ export default function VoiceEntry({
       setBusy(false);
     }
   };
-
-  const startRecording = async () => {
+   const startRecording = async () => {
     try {
+      streamRef.current?.getTracks().forEach((tk) => tk.stop());
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
       chunksRef.current = [];
@@ -100,12 +100,20 @@ export default function VoiceEntry({
       recorderRef.current = rec;
       rec.start();
       setRecording(true);
-      // 8 second baad apne aap band
       setTimeout(() => {
         if (recorderRef.current?.state === "recording") stopRecording();
       }, 8000);
-    } catch {
-      setMsg("Mic ki permission allow karein.");
+    } catch (e: any) {
+      const n = e?.name || "";
+      if (n === "NotAllowedError") {
+        setMsg("Mic block hai. Address bar ke 🔒 par dabake Microphone ko Allow karein, phir page refresh karein.");
+      } else if (n === "NotFoundError") {
+        setMsg("Is device mein mic nahi mila.");
+      } else if (n === "NotReadableError") {
+        setMsg("Mic kisi aur tab/app mein chal raha hai. Use band karke dobara try karein.");
+      } else {
+        setMsg("Mic nahi chala: " + n);
+      }
     }
   };
 
