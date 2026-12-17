@@ -32,6 +32,14 @@ export default function VoiceEntry({
   const [amount, setAmount] = useState("");
   const [type, setType] = useState("UDHAAR");
   const [msg, setMsg] = useState("");
+  const [typed, setTyped] = useState("");
+  const handleTyped = () => {
+    const v = typed.trim();
+    if (!v) return;
+    const p = parseText(v);
+    fillFromParsed(v, p);
+    setTyped("");
+  };
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
@@ -178,6 +186,21 @@ export default function VoiceEntry({
       <button onClick={startBrowserMic} className="text-sm text-gray-600 underline">
         Backup mic (Chrome)
       </button>
+            <div className="w-full max-w-md flex gap-2">
+        <input
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleTyped()}
+          placeholder={t.typePlaceholder}
+          className="flex-1 border-2 border-black rounded-xl p-3 text-lg"
+        />
+        <button
+          onClick={handleTyped}
+          className="bg-blue-700 text-white rounded-xl px-4 font-bold text-lg"
+        >
+          {t.understand}
+        </button>
+      </div>
 
       {text !== "" || name || amount ? (
         <div className="bg-gray-100 p-4 rounded-xl w-full max-w-md space-y-3">
