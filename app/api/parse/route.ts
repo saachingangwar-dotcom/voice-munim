@@ -5,7 +5,6 @@ export const maxDuration = 60;
 const MODELS = [
   "gemini-flash-lite-latest",
   "gemini-flash-latest",
-  "gemini-4-hydrogen",
 ];
 export async function POST(req: NextRequest) {
   const key = process.env.GEMINI_API_KEY;
@@ -44,8 +43,7 @@ Rules:
     for (let i = 0; i < MODELS.length; i++) {
       const model = MODELS[i];
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 7000);
-
+     const timer = setTimeout(() => controller.abort(), 5000);
       const generationConfig: Record<string, unknown> = {
         responseMimeType: "application/json",
       };
