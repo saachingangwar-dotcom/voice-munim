@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 
-export const maxDuration = 30;
+export const maxDuration = 60;
 
-const MODEL = "gemini-4-hydrogen";
+const MODELS = [
+  "gemini-4-hydrogen",
+  "gemini-flash-latest",
+  "gemini-flash-lite-latest",
+];
 
 export async function POST(req: NextRequest) {
   const key = process.env.GEMINI_API_KEY;
@@ -26,61 +30,68 @@ Rules:
 - CASH_SALE = cash sale with no customer.
 - Convert spoken numbers to digits ("paanch sau" = 500, "ek hazaar" = 1000).`;
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 28000);
-
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
+    const parts = [
+      { text: prompt },
       {
-        method: "POST",
-        signal: controller.signal,
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": key,
+        inline_data: {
+          mime_type: (mimeType || "audio/webm").split(";")[0],
+          data: audio,
         },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                { text: prompt },
-                {
-                  inline_data: {
-                    mime_type: (mimeType || "audio/webm").split(";")[0],
-                    data: audio,
-                  },
-                },
-              ],
-            },
-          ],
-                  generationConfig: {
-            responseMimeType: "application/json",
-            thinkingConfig: { thinkingLevel: "low" },
-          },
-        }),
-      }
-    );
-    clearTimeout(timer);
+      },
+    ];
 
-    const data = await res.json();
-    if (!res.ok) {
-      console.error("gemini error", JSON.stringify(data));
-      return NextResponse.json(
-        { error: data?.error?.message || "gemini error" },
-        { status: 502 }
-      );
+    let lastError = "AI abhi busy hai, thodi der baad try karein";
+
+    for (let i = 0; i < MODELS.length; i++) {
+      const model = MODELS[i];
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+
+      const generationConfig: Record<string, unknown> = {
+        responseMimeType: "application/json",
+      };
+      if (i === 0) {
+        generationConfig.thinkingConfig = { thinkingLevel: "low" };
+      }
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+          {
+            method: "POST",
+            signal: controller.signal,
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": key,
+            },
+            body: JSON.stringify({
+              contents: [{ parts }],
+              generationConfig,
+            }),
+          }
+        );
+        clearTimeout(timer);
+
+        const data = await res.json();
+        if (res.ok) {
+          const raw =
+            data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+          return NextResponse.json(JSON.parse(raw));
+        }
+
+        lastError = data?.error?.message || lastError;
+        console.error("gemini error", model, JSON.stringify(data));
+      } catch (err) {
+        clearTimeout(timer);
+        console.error("gemini fail", model, err);
+      }
     }
 
-    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-    return NextResponse.json(JSON.parse(raw));
+    return NextResponse.json({ error: lastError }, { status: 502 });
   } catch (e: any) {
     console.error("parse error", e);
-    const timedOut = e?.name === "AbortError";
     return NextResponse.json(
-      {
-        error: timedOut
-          ? "Gemini ne jawab nahi diya (timeout)"
-          : String(e?.message || e),
-      },
+      { error: String(e?.message || e) },
       { status: 500 }
     );
   }
