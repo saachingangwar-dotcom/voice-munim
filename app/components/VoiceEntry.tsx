@@ -84,8 +84,9 @@ export default function VoiceEntry({
       const data = await res.json();
       if (!res.ok || data.error) throw new Error(data.error || "AI error");
       fillFromParsed(data.text || "", data);
-    } catch (e: any) {
-      setMsg("AI se nahi hua: " + String(e?.message || e).slice(0, 120));
+       } catch (e: any) {
+      setMsg("AI abhi busy hai. Browser wala mic chala raha hoon...");
+      startBrowserMic();
     } finally {
       setBusy(false);
     }
